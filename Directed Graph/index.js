@@ -157,8 +157,9 @@ class Graph {
 
         let visited = new Set()
         let pathSet = new Set()
-        function dfs(node, visited, pathSet, graph) {
 
+
+        function dfs(node, visited, pathSet, graph) {
 
             visited.add(node)
             pathSet.add(node)
@@ -166,8 +167,10 @@ class Graph {
             let neighbors = graph.get(node);
             for (let i = 0; i < neighbors.length; i++) {
                 if (!visited.has(neighbors[i])) {
-                  return  dfs(neighbors[i], visited, pathSet, graph)
-
+                    //   return  dfs(neighbors[i], visited, pathSet, graph)
+                    if (dfs(neighbors[i], visited, pathSet, graph)) {
+                        return true;
+                    }
                 } else if (pathSet.has(neighbors[i])) {
                     return true;
                 }
@@ -182,9 +185,91 @@ class Graph {
 
     }
 
+    topologicalSort(start) {
+        let visited = new Set()
+
+        function dfs(node, visited, stack, graph) {
+
+            visited.add(node)
+            let neighbors = graph.get(node);
+            for (let i = 0; i < neighbors.length; i++) {
+                if (!visited.has(neighbors[i])) {
+                    dfs(neighbors[i], visited, stack, graph)
+                }
+            }
+            stack.push(node)
+
+        }
+
+
+        // console.log("DFS:", res);
+        let stack = []
+        dfs(start, visited, stack, this.graph)
+
+        let sorted = []
+        while (stack.length > 0) {
+            let node = stack.pop()
+            sorted.push(node)
+        }
+
+        console.log("Topological Sorted:", sorted);
+        return sorted;
+
+    }
+
+    edgeListToAdjList(numCourses, edgeList) {
+        let graph = new Map();
+
+        // Create every vertex first
+        for (let i = 0; i < numCourses; i++) {
+            graph.set(i, []);
+        }
+
+        // Add edges
+        for (let [v1, v2] of edgeList) {
+            graph.get(v1).push(v2);
+        }
+
+        return graph;
+    }
+
+    canFinish = (numCourses, prerequisites) => {
+        let graph = this.edgeListToAdjList(numCourses, prerequisites);
+        console.log("garph:", graph);
+
+        let visited = new Set();
+        let recPath = new Set();
+        let res = []
+        function dfs(node, visited, graph) {
+            if (visited.has(node)) return;
+            visited.add(node);
+            recPath.add(node)
+            res.push(node)
+            let neighbors = graph.get(node);
+            for (let i = 0; i < neighbors.length; i++) {
+                if (!visited.has(neighbors[i])) {
+                    // dfs(neighbors[i], visited, graph)
+                    if (!dfs(neighbors[i], visited, graph)) {
+                        // Go investigate this neighbor. If that recursive investigation says the graph is invalid, I also need to return false.
+
+                        return false;
+                    }
+
+
+                } else if (recPath.has(neighbors[i])) return false;
+            }
+            recPath.delete(node)
+            return true;
+        }
+
+        console.log("DFS:", res);
+        return dfs(0, visited, graph)
+
+
+    };
 }
 
-// const graph = new Graph();
+const graph = new Graph();
 // graph.addVertex(1)
 // graph.addVertex(0)
 // graph.addVertex(2)
@@ -206,24 +291,49 @@ class Graph {
 // // graph.printList()
 // // graph.bfs(1)
 // graph.dfs(1)
-// // graph.dfsRecursive(1)
-// graph.findCycleUsingDFS(1)
+// graph.topologicalSort(1)
+// console.log("Course Schedule", graph.canFinish(4, [
+//     [1, 0], // 1 is dependent on 0
+//     [0, 1], // 1 is dependent on 0
+//     // [2, 0], // 2 is dependent on 0
+//     // [3, 1],
+//     // [3, 2],
+
+// ]));
 
 
-// Now create cyclic directed garphs
+console.log("Course Schedule", graph.canFinish(20,
+    [
+        [0, 10],
+        [3, 18],
+        [5, 5],
+        [6, 11],
+        [11, 14],
+        [13, 1],
+        [15, 1],
+        [17, 4],
+    ]
+));
 
-const cyclicGraph = new Graph();
-cyclicGraph.addVertex(1)
-cyclicGraph.addVertex(0)
-cyclicGraph.addVertex(2)
-cyclicGraph.addVertex(3)
-// cyclicGraph.addVertex(4)
 
-cyclicGraph.addEdge(1, 0)
-cyclicGraph.addEdge(0, 2)
-cyclicGraph.addEdge(2, 3)
+
+// graph.dfsRecursive(1)
+
+
+// // Now create cyclic directed garphs
+
+// const cyclicGraph = new Graph();
+// cyclicGraph.addVertex(1)
+// cyclicGraph.addVertex(0)
+// cyclicGraph.addVertex(2)
+// cyclicGraph.addVertex(3)
+// // cyclicGraph.addVertex(4)
+
+// cyclicGraph.addEdge(1, 0)
+// cyclicGraph.addEdge(0, 2)
+// cyclicGraph.addEdge(2, 3)
 // cyclicGraph.addEdge(3, 0)
 
-cyclicGraph.dfs(1)
+// cyclicGraph.dfs(1)
 
-console.log("Cycle found", cyclicGraph.findCycleUsingDFSRecursive(1));
+// console.log("Cycle found", cyclicGraph.findCycleUsingDFSRecursive(1));

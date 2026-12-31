@@ -1,8 +1,4 @@
-
-
-
 // This is the graph implementation using "Adjacency List".
-
 class Graph {
     constructor() {
         this.adjacencyList = new Map()
