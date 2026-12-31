@@ -1,5 +1,5 @@
 
-// This is the graph implementation using "Edge List".
+// This is the an Undirected-graph implementation using "Edge List".
 
 class EdgeListGraph {
     constructor() {

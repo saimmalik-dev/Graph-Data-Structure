@@ -1,5 +1,5 @@
 
-// This is the graph implementation using "Adjacency Matrix".
+// This is the an Undirected-graph implementation using "Adjacency Matrix".
 
 class AdjacencyMatrixGraph {
     constructor() {
